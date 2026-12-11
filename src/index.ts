@@ -1,5 +1,16 @@
 import { configApp } from "./config/env.js";
 import { getMetrics } from "./sytem-info.js";
+import express from "express";
+
+const app = express();
+
+app.use(express.json());
+
+const config = configApp();
+
+app.listen(config.port);
+
+bootStrap();
 
 async function bootStrap(): Promise<void> {
   const config = configApp();
@@ -18,5 +29,3 @@ async function bootStrap(): Promise<void> {
   console.log("════════════════════════════════════════════════════════\n");
   console.log("Aplicação Backend pronta para operar!");
 }
-
-bootStrap();
