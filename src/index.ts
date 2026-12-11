@@ -1,4 +1,4 @@
-import { configApp } from "./config.js";
+import { configApp } from "./config/env.js";
 import { getMetrics } from "./sytem-info.js";
 
 async function bootStrap(): Promise<void> {
