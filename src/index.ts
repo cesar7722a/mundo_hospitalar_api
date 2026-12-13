@@ -3,10 +3,9 @@ import { configApp } from "./config/env.js";
 import express from "express";
 
 const app = express();
+const config = configApp();
 
 app.use(express.json());
-
-const config = configApp();
 
 app.listen(config.port);
 

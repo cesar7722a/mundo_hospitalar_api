@@ -1,9 +1,10 @@
+import "dotenv/config";
 import process from "node:process";
 
 interface AppConfig {
   port: number;
   databaseUrl: string;
-  nodeEnv: "devepment" | "test" | "production";
+  nodeEnv: "development" | "test" | "production";
 }
 
 export function configApp(): AppConfig {
@@ -22,7 +23,7 @@ export function configApp(): AppConfig {
   const nodeEnv: AppConfig["nodeEnv"] =
     rawNodeEnv === "production" || rawNodeEnv == "test"
       ? rawNodeEnv
-      : "devepment";
+      : "development";
 
   return {
     databaseUrl,
@@ -30,7 +31,3 @@ export function configApp(): AppConfig {
     nodeEnv,
   };
 }
-
-const config = configApp();
-console.log("config .env");
-console.table(config);
