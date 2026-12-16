@@ -1,0 +1,54 @@
+# Mundo-Hospitalar — base de dados de desenvolvimento
+#
+# Arrancar:   docker compose up -d
+# Ver estado: docker compose ps          (deve ficar "healthy")
+# Parar:      docker compose down        (os dados ficam guardados no volume)
+# Apagar TUDO (inclui os dados):  docker compose down -v
+#
+# Opcional, interface web para ver a base de dados:
+#   docker compose --profile tools up -d    ->  http://localhost:8081
+
+name: mundo-hospitalar
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mundohospitalar_postgres
+    restart: unless-stopped
+    ports:
+      # Só acessível a partir do teu computador (127.0.0.1).
+      # Se a porta 5432 já estiver ocupada (ex.: pelo outro projeto), muda
+      # POSTGRES_PORT no ficheiro .env, por exemplo para 5433.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mundo_hospitalar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mundo_hospitalar_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-mundo_hospitalar_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Scripts SQL executados UMA vez, quando o volume é criado (ver a pasta).
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # Interface web opcional (só arranca com --profile tools)
+  adminer:
+    image: adminer:latest
+    container_name: mundohospitalar_adminer
+    profiles: ["tools"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8081}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    name: mundohospitalar_postgres_data

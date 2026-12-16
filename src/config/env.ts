@@ -17,7 +17,7 @@ export function configApp(): AppConfig {
     process.exit(1);
   }
 
-  const port = Number(process.env.PORT || 7000);
+  const port = Number(process.env.POSTGRES_PORT || 7010);
 
   const rawNodeEnv = process.env.NODE_ENV;
   const nodeEnv: AppConfig["nodeEnv"] =
