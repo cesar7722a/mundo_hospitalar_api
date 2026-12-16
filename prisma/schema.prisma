@@ -5,9 +5,29 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Sexo{
+  M
+  F
+}
+
+model User{
+  id String @id @default(uuid())
+  nome String
+  email String @unique
+  telefone String?
+  descricao String?
+  sexo Sexo
+  dataNascimento DateTime @map("data_nascimento")
+}
+
+model Profile {
+  id String @id @default(uuid())
+  nome String
 }
